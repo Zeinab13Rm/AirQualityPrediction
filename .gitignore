@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated SQLite database and sidecar files
+/data/air_quality.db
+/data/air_quality.db-*
+/data/raw/openweather_weather_airpollution_top3cities_per_country.parquet
