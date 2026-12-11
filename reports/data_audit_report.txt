@@ -1,0 +1,260 @@
+==============================================================================
+RAW DATA COMPREHENSIVE AUDIT REPORT
+==============================================================================
+Database: data/air_quality.db
+Source table: raw_readings
+Rows: 132,413
+Source columns: 88
+
+1. EXECUTIVE SUMMARY
+------------------------------------------------------------------------------
+- Complete duplicate rows: 0
+- Duplicate geonameid + air date keys: 0
+- Distinct geonameid values: 598
+- Rows missing air timestamp: 583
+- Rows missing weather timestamp: 583
+- Calendar dates missing within air-timestamp range: 1
+- Consecutive in-city gaps outside 20-28 hours: 1,292
+- Weather/air timestamps more than 15 minutes apart: 0
+- Cities with fewer than 100 rows: 12
+
+2. DATASET SHAPE AND SOURCE QUALITY
+------------------------------------------------------------------------------
+- Shape: 132,413 rows x 92 columns
+- Constant source columns:
+  source_weather, source_air, source_city_selection, units_weather, snow_3h, station_type, cod, year
+
+3. MISSING VALUES
+------------------------------------------------------------------------------
+                     missing_count  missing_pct
+wind_gust                    44873      33.8887
+continent                    16708      12.6181
+collection_time_utc            583       0.4403
+weather_time_utc               583       0.4403
+sunrise_utc                    583       0.4403
+sunset_utc                     583       0.4403
+air_time_utc                   583       0.4403
+station_country                227       0.1714
+city_name_api                  227       0.1714
+visibility                     142       0.1072
+
+- Continent value counts:
+           row_count
+continent           
+AF             36961
+AS             32884
+EU             29478
+None           16708
+SA              8620
+OC              7688
+NA                74
+- Countries/locations with missing continent:
+   country_code         country_name  row_count
+1            BS              Bahamas        678
+2            BZ               Belize        678
+7            GP           Guadeloupe        678
+4            JM              Jamaica        678
+3            MQ           Martinique        678
+0            MX               Mexico        678
+6            PA               Panama        678
+5            TT  Trinidad and Tobago        678
+10           AW                Aruba        677
+16           CA               Canada        677
+15           CR           Costa Rica        677
+14           CU                 Cuba        677
+12           DO   Dominican Republic        677
+9            GT            Guatemala        677
+11           HN             Honduras        677
+8            HT                Haiti        677
+13           US        United States        677
+19           NI            Nicaragua        676
+18           PR          Puerto Rico        676
+17           SV          El Salvador        676
+
+4. GEOGRAPHIC IDENTITY AND COVERAGE
+------------------------------------------------------------------------------
+- Distinct cities: 598
+- Distinct country codes: 209
+- Distinct country names: 209
+- Rows per geonameid summary:
+           count        mean        std  min     25%    50%    75%    max
+row_count  598.0  221.426421  28.796178  2.0  226.25  227.0  227.0  227.0
+- Inconsistent geonameid identities: 5
+           city_name  country_code
+geonameid                         
+584923             2             1
+2660646            2             1
+2711537            2             1
+2803138            2             1
+3703443            2             1
+- City alias geonameids: 5
+       geonameid    city_name
+37386     584923     Sumgayit
+31        584923     Sumqayıt
+20514    2660646       Geneva
+95       2660646       Genève
+9214     2711537   Gothenburg
+469      2711537     Göteborg
+27468    2803138      Antwerp
+41       2803138    Antwerpen
+5654     3703443  Panama City
+407      3703443       Panamá
+- Low-coverage city details:
+        geonameid     city_name country_code
+134        223890        Dikhil           DJ
+295        610611        Aktobe           KZ
+122440     702550          Lviv           UA
+298       1654379         Pakse           LA
+131808    2136150    Luganville           VU
+215       2375254        Bafatá           GW
+16        3347762       Lubango           AO
+17        3348313        Huambo           AO
+549       3441243      Paysandú           UY
+81        3581514   Orange Walk           BZ
+224       3608248      La Ceiba           HN
+230       3718420  Port-de-Paix           HT
+
+5. DUPLICATION
+------------------------------------------------------------------------------
+- Fully identical source rows: 0
+- Duplicate geonameid + air date combinations: 0
+- Duplicate city/date rows do not imply identical measurements; they indicate multiple readings on that date.
+
+6. TEMPORAL COVERAGE
+------------------------------------------------------------------------------
+- Rows missing air timestamp: 583
+- Rows missing weather timestamp: 583
+- First and last rows by air timestamp:
+  2026-04-24 06:57:13+00:00 to 2026-12-06 19:58:18+00:00
+- Missing dates in the observed air-timestamp calendar: [datetime.date(2026, 11, 27)]
+- Most common daily air row counts:
+     number_of_dates
+511                1
+521                1
+583               21
+584              202
+585                2
+- Days with unusual row counts (not equal to the mode):
+            air_rows
+air_date            
+2026-04-24       583
+2026-04-25       583
+2026-04-26       583
+2026-04-27       583
+2026-04-28       583
+2026-04-29       583
+2026-04-30       583
+2026-05-01       583
+2026-05-02       583
+2026-05-03       583
+2026-05-04       583
+2026-05-05       583
+2026-05-06       583
+2026-05-07       583
+2026-05-08       583
+2026-05-09       583
+2026-05-10       583
+2026-05-11       583
+2026-05-12       583
+2026-05-13       583
+2026-08-10       511
+2026-08-11       521
+2026-12-05       585
+2026-12-06       585
+NaN              583
+
+7. TIMESTAMP CONSISTENCY
+------------------------------------------------------------------------------
+- Weather vs air gap minutes:
+            count      mean       std  min  25%  50%       75%        max
+minutes  131830.0  0.772094  1.839266  0.0  0.0  0.0  0.016667  14.666667
+- Weather/air pairs more than 15 minutes apart: 0
+- Consecutive per-city air gaps (hours):
+          count       mean     std      min        25%        50%        75%        max
+hours  131232.0  24.186895  2.2104  21.8075  23.902778  23.983056  24.044444  72.273611
+- 1st, 50th, and 99th percentiles:
+          hours
+0.01  23.438103
+0.50  23.983056
+0.99  25.303525
+- Consecutive gaps outside 20-28 hours: 1,292
+- Bad-gap counts by date:
+            bad_gap_count
+air_time                 
+2026-04-26            583
+2026-08-11             62
+2026-08-12             63
+2026-11-28            584
+
+8. MEASUREMENTS AND PLAUSIBLE RANGES
+------------------------------------------------------------------------------
+               count  missing  missing_pct         mean          std     min        q1    median        q3       max
+temp        132413.0        0       0.0000    21.886423     7.563521  -32.93     17.09     23.46     27.30     42.11
+feels_like  132413.0        0       0.0000    22.696799     9.213658  -35.16     16.79     23.78     29.43     46.84
+humidity    132413.0        0       0.0000    71.694139    19.308138    1.00     61.00     76.00     86.00    100.00
+pressure    132413.0        0       0.0000  1014.106764     6.352815  956.00   1011.00   1014.00   1017.00   1049.00
+wind_speed  132413.0        0       0.0000     3.152461     2.251433    0.00      1.54      2.57      4.20     43.21
+clouds_all  132413.0        0       0.0000    49.851548    39.661909    0.00      6.00     47.00     94.00    100.00
+visibility  132271.0      142       0.1072  9696.782681  1254.023190    8.00  10000.00  10000.00  10000.00  10000.00
+rain_1h     132413.0        0       0.0000     0.131320     0.879383    0.00      0.00      0.00      0.00     77.82
+snow_1h     132413.0        0       0.0000     0.000429     0.021929    0.00      0.00      0.00      0.00      3.77
+aqi         132413.0        0       0.0000     1.814867     1.005241    1.00      1.00      2.00      2.00      5.00
+pm2_5       132413.0        0       0.0000    11.378495    19.596693    0.50      1.98      4.44     11.71    491.99
+pm10        132413.0        0       0.0000    26.251407    58.464419    0.50      3.87      8.49     20.87   1984.90
+co          132413.0        0       0.0000   154.500350   124.780362   30.57     95.38    119.79    164.18   2622.98
+no          132413.0        0       0.0000     0.081372     1.312978    0.00      0.00      0.00      0.01    159.18
+no2         132413.0        0       0.0000     2.772986     5.129850    0.00      0.29      1.02      3.04    120.76
+o3          132413.0        0       0.0000    54.609580    28.042129    0.00     34.70     51.96     72.24    297.90
+so2         132413.0        0       0.0000     1.424818     3.561039    0.00      0.17      0.41      1.21    101.52
+nh3         132413.0        0       0.0000     1.878492     4.883571    0.00      0.01      0.36      1.71    146.87
+- Plausible-range failures:
+  humidity outside 0-100: 0
+  AQI outside 1-5: 0
+  latitude outside -90 to 90: 0
+  longitude outside -180 to 180: 0
+- Negative pollutant values:
+       negative_count
+pm2_5               0
+pm10                0
+co                  0
+no                  0
+no2                 0
+o3                  0
+so2                 0
+nh3                 0
+
+9. CONSTANTS AND CATEGORICAL SETTINGS
+------------------------------------------------------------------------------
+- Constant columns: source_weather, source_air, source_city_selection, units_weather, snow_3h, station_type, cod, year
+- Weather units:
+               row_count
+units_weather           
+metric            132413
+
+10. TIMESTAMP-LESS AIR RECORDS
+------------------------------------------------------------------------------
+- Row count: 583
+       weather_time_unix
+count       5.830000e+02
+mean        1.777161e+09
+std         1.103459e+02
+min         1.777161e+09
+25%         1.777161e+09
+50%         1.777161e+09
+75%         1.777161e+09
+max         1.777162e+09
+
+11. EXPORTS
+------------------------------------------------------------------------------
+- Missing values: reports/missing_summary.csv
+- Numeric summary: reports/numeric_summary.csv
+- Daily coverage: reports/daily_coverage.csv
+- City coverage: reports/city_coverage.csv
+- Low-coverage cities: reports/low_coverage_cities.csv
+- Consecutive-gap anomalies: reports/consecutive_gap_anomalies.csv
+
+==============================================================================
+
+Audit complete: 132,413 rows, 88 source columns
+Text report: reports/data_audit_report.txt
+Supporting CSVs: reports
