@@ -1,15 +1,18 @@
-import sqlite3
-import pandas as pd
+from pathlib import Path
 
-conn = sqlite3.connect("data/air_quality.db")
+from importlib.util import module_from_spec, spec_from_file_location
 
-# create tables from your schema file
-conn.executescript(open("sql/schema.sql").read())
 
-# load the raw CSV untouched into a raw table
-df = pd.read_csv("data/raw/openweather_weather_airpollution_top3cities_per_country.csv",
-                 keep_default_na=False, na_values=[""])
-df.to_sql("raw_readings", conn, if_exists="replace", index=False, chunksize=10000)
+SCRIPT_DIR = Path(__file__).resolve().parent
 
-conn.commit()
-conn.close()
+
+def load_module():
+    path = SCRIPT_DIR / "01_load_raw.py"
+    spec = spec_from_file_location("load_raw_pipeline", path)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+if __name__ == "__main__":
+    load_module().main()

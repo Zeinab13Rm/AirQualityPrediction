@@ -4,6 +4,9 @@ DROP TABLE IF EXISTS readings;
 DROP TABLE IF EXISTS locations;
 DROP TABLE IF EXISTS countries;
 DROP TABLE IF EXISTS sources;
+DROP TABLE IF EXISTS model_features;
+DROP TABLE IF EXISTS pipeline_log;
+DROP TABLE IF EXISTS raw_readings;
 
 CREATE TABLE countries (
     country_code TEXT PRIMARY KEY,
@@ -36,7 +39,7 @@ CREATE TABLE sources (
 
 CREATE TABLE readings (
     ReadingID INTEGER PRIMARY KEY,
-    LocationID INTEGER NOT NULL,
+    geonameid INTEGER NOT NULL,
     collection_time_utc TEXT,
     weather_time_utc TEXT,
     air_time_utc TEXT,
@@ -51,7 +54,7 @@ CREATE TABLE readings (
     pressure INTEGER,
     sea_level INTEGER,
     grnd_level INTEGER,
-    humidity INTEGER,
+    humidity INTEGER CHECK (humidity BETWEEN 0 AND 100),
     visibility INTEGER,
     clouds_all INTEGER,
     wind_speed REAL,
@@ -60,7 +63,7 @@ CREATE TABLE readings (
     rain_1h REAL,
     rain_3h REAL,
     snow_1h REAL,
-    aqi INTEGER,
+    aqi INTEGER CHECK (aqi BETWEEN 1 AND 5),
     pm2_5 REAL,
     pm10 REAL,
     co REAL,
@@ -69,15 +72,51 @@ CREATE TABLE readings (
     o3 REAL,
     so2 REAL,
     nh3 REAL,
-    FOREIGN KEY (LocationID)
+    UNIQUE (geonameid, air_time_utc),
+    FOREIGN KEY (geonameid)
         REFERENCES locations(geonameid)
+);
+
+CREATE TABLE model_features (
+    ReadingID INTEGER PRIMARY KEY,
+    geonameid INTEGER NOT NULL,
+    temp REAL,
+    feels_like REAL,
+    humidity INTEGER,
+    pressure INTEGER,
+    wind_speed REAL,
+    clouds_all INTEGER,
+    visibility INTEGER,
+    rain_1h REAL,
+    snow_1h REAL,
+    pm2_5 REAL,
+    pm10 REAL,
+    co REAL,
+    no REAL,
+    no2 REAL,
+    o3 REAL,
+    so2 REAL,
+    nh3 REAL,
+    target_aqi_class INTEGER,
+    target_pm25 REAL,
+    target_pm10 REAL,
+    FOREIGN KEY (geonameid)
+        REFERENCES locations(geonameid)
+);
+
+CREATE TABLE pipeline_log (
+    log_id INTEGER PRIMARY KEY,
+    script_name TEXT NOT NULL,
+    ran_at TEXT NOT NULL,
+    row_count INTEGER,
+    message TEXT
 );
 
 CREATE INDEX idx_locations_country_code
     ON locations(country_code);
 
 CREATE INDEX idx_readings_location_id
-    ON readings(LocationID);
+    ON readings(geonameid);
 
 CREATE INDEX idx_readings_collection_time
     ON readings(collection_time_utc);

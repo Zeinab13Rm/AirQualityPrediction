@@ -5,8 +5,12 @@ This project explores weather and air-pollution measurements for the three large
 ## Project files
 
 - `data/raw/`: source dataset in CSV and Parquet formats, with dataset details in `README.md`
-- `sql/schema.sql`: SQL schema file
-- `src/load_raw.py`: loads the CSV into a local SQLite database at `data/air_quality.db`
+- `sql/schema.sql`: SQL schema for clean, feature, and pipeline-log tables
+- `src/01_load_raw.py`: rebuilds the schema and loads the CSV into `raw_readings`
+- `src/02_clean_to_tables.py`: creates normalized country, location, source, and reading tables
+- `src/03_build_features.py`: builds the model feature and label table
+- `src/run_all.py`: rebuilds `data/air_quality.db` by running all pipeline stages in order
+- `src/load_raw.py`: compatibility entry point for the raw-loading stage
 - `main.py`: examines timestamp gaps between consecutive UTC days for weather and air-quality readings
 
 ## Getting started
@@ -17,10 +21,20 @@ Requires Python 3 and the `pandas`, `numpy`, and `matplotlib` packages. From the
 python -m pip install pandas numpy matplotlib
 ```
 
-Load the CSV into the local database with:
+The source CSV is stored in `data/raw/` and is required to rebuild the database. Keep it in place so `python src/run_all.py` can find the default input path.
+
+Rebuild the complete database from scripts with:
 
 ```bash
-python src/load_raw.py
+python src/run_all.py
+```
+
+The database is a generated build output and can always be recreated by running the command above. Individual stages can be rerun safely:
+
+```bash
+python src/01_load_raw.py
+python src/02_clean_to_tables.py
+python src/03_build_features.py
 ```
 
 Generate a comprehensive raw-data audit with:
