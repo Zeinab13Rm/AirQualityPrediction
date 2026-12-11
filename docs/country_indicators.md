@@ -21,9 +21,9 @@ The air quality readings run from April to November 2026. Annual figures for 202
 From the repository root:
 
 ```bash
-python src/acquisition/acquire_country_indicators.py --start 2010 --end 2025
-python src/processing/build_country_features.py --target-year 2025
-python src/processing/check_country_join.py
+python src/04_acquire_country_indicators.py --start 2010 --end 2025
+python src/05_build_country_features.py --target-year 2025
+python src/06_check_country_join.py
 ```
 
 All three write to the shared database, `data/air_quality.db`, and run at the end of `python src/run_all.py`. Because `run_all.py` deletes and rebuilds the database, the country tables are recreated on every full rebuild.
@@ -47,7 +47,7 @@ With `--target-year 2025` this gives 217 countries, 126 of them with all indicat
 
 ## Join to the air quality data
 
-`check_country_join.py` matches the distinct `country_code` values (ISO2, from GeoNames) in the air quality readings against `country_features.iso2` and logs the result to `dq_log`.
+`06_check_country_join.py` matches the distinct `country_code` values (ISO2, from GeoNames) in the air quality readings against `country_features.iso2` and logs the result to `dq_log`.
 
 | Result | Countries |
 |---|---|

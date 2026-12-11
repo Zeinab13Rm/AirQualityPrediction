@@ -31,10 +31,10 @@ def main():
         ("01_load_raw.py", ("--database", str(args.database.resolve()), "--csv", str(args.csv.resolve()))),
         ("02_clean_to_tables.py", ("--database", str(args.database.resolve()))),
         ("03_build_features.py", ("--database", str(args.database.resolve()))),
-        ("acquisition/acquire_country_indicators.py", ("--database", str(args.database.resolve()))),
-        ("processing/build_country_features.py", ("--database", str(args.database.resolve()))),
+        ("04_acquire_country_indicators.py", ("--database", str(args.database.resolve()))),
+        ("05_build_country_features.py", ("--database", str(args.database.resolve()))),
         (
-            "processing/check_country_join.py",
+            "06_check_country_join.py",
             ("--database", str(args.database.resolve()), "--air-db", str(args.database.resolve())),
         ),
     )

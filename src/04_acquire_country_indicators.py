@@ -6,8 +6,8 @@ stores the raw API responses in SQLite before any processing, then parses
 them into long-format tables.
 
 Usage (from the repository root):
-    python src/acquisition/acquire_country_indicators.py
-    python src/acquisition/acquire_country_indicators.py --start 2010 --end 2025
+    python src/04_acquire_country_indicators.py
+    python src/04_acquire_country_indicators.py --start 2010 --end 2025
 """
 
 import argparse

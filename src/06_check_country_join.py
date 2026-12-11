@@ -6,7 +6,7 @@ which have no match in country_features, and which match but are missing
 one or more indicators. Results are written to dq_log in the project database.
 
 Usage (from the repository root):
-    python src/processing/check_country_join.py
+    python src/06_check_country_join.py
 """
 
 import argparse

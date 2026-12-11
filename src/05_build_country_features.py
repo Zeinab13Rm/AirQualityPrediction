@@ -10,7 +10,7 @@ Every check is written to dq_log so the cleaning steps can be reproduced
 and reported.
 
 Usage (from the repository root, after the acquisition step):
-    python src/processing/build_country_features.py --target-year 2025
+    python src/05_build_country_features.py --target-year 2025
 """
 
 import argparse
