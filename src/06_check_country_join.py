@@ -12,8 +12,12 @@ Usage (from the repository root):
 import argparse
 import sqlite3
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATABASE = PROJECT_ROOT / "data" / "air_quality.db"
 
 FEATURE_COLUMNS = [
     "urban_pop_pct",
@@ -23,22 +27,39 @@ FEATURE_COLUMNS = [
 ]
 
 
+def log_pipeline_run(conn, script_name, row_count, message):
+    conn.execute(
+        """
+        INSERT INTO pipeline_log
+            (script_name, ran_at, row_count, message)
+        VALUES (?, datetime('now'), ?, ?)
+        """,
+        (script_name, row_count, message),
+    )
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--db", "--database", dest="db", default="data/air_quality.db")
-    ap.add_argument("--air-db", default="data/air_quality.db")
-    ap.add_argument("--air-table", default="raw_readings")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description="Check how air quality country codes match the country indicators.")
+    parser.add_argument("--database", "--db", dest="database", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--air-db", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--air-table", default="raw_readings")
+    args = parser.parse_args()
+    database = args.database.resolve()
+    air_db = args.air_db.resolve()
     run_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    with sqlite3.connect(args.air_db) as air:
+    for path in (database, air_db):
+        if not path.exists():
+            raise FileNotFoundError(f"Database not found: {path}")
+
+    with sqlite3.connect(air_db) as air:
         codes = pd.read_sql(
             f"SELECT DISTINCT country_code FROM {args.air_table} "
             "WHERE country_code IS NOT NULL AND country_code != ''",
             air,
         )["country_code"]
 
-    conn = sqlite3.connect(args.db)
+    conn = sqlite3.connect(database)
     features = pd.read_sql(
         f"SELECT iso2, name, {', '.join(FEATURE_COLUMNS)} FROM country_features", conn
     )
@@ -64,6 +85,10 @@ def main():
         "INSERT INTO dq_log (run_at, dataset, check_name, n_affected, action) "
         "VALUES (?, 'country_join', ?, ?, ?)",
         [(run_at, name, n, action) for name, n, action in rows],
+    )
+    log_pipeline_run(
+        conn, "06_check_country_join.py", len(codes),
+        f"{len(matched)} of {len(codes)} country codes matched; {len(matched) - len(incomplete)} with all indicators",
     )
     conn.commit()
     conn.close()

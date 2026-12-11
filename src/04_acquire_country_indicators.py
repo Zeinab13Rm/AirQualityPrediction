@@ -12,12 +12,15 @@ Usage (from the repository root):
 
 import argparse
 import hashlib
-import os
 import sqlite3
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import requests
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATABASE = PROJECT_ROOT / "data" / "air_quality.db"
 
 WB_BASE = "https://api.worldbank.org/v2"
 WHO_BASE = "https://ghoapi.azureedge.net/api"
@@ -112,6 +115,17 @@ def log_ingestion(conn, source, endpoint, status, n_records, raw_bytes, note=Non
          hashlib.sha256(raw_bytes).hexdigest(), note),
     )
     return cur.lastrowid
+
+
+def log_pipeline_run(conn, script_name, row_count, message):
+    conn.execute(
+        """
+        INSERT INTO pipeline_log
+            (script_name, ran_at, row_count, message)
+        VALUES (?, datetime('now'), ?, ?)
+        """,
+        (script_name, row_count, message),
+    )
 
 
 def fetch_wb_pages(endpoint, params):
@@ -210,20 +224,30 @@ def load_who_vehicles(conn):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--db", "--database", dest="db", default="data/air_quality.db")
-    ap.add_argument("--start", type=int, default=2010)
-    ap.add_argument("--end", type=int, default=2025)
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description="Fetch World Bank and WHO country indicators into the database.")
+    parser.add_argument("--database", "--db", dest="database", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--start", type=int, default=2010)
+    parser.add_argument("--end", type=int, default=2025)
+    args = parser.parse_args()
+    database = args.database.resolve()
 
-    os.makedirs(os.path.dirname(args.db) or ".", exist_ok=True)
-    conn = sqlite3.connect(args.db)
+    if not database.exists():
+        raise FileNotFoundError(f"Database not found: {database}")
+
+    conn = sqlite3.connect(database)
     conn.executescript(SCHEMA)
     with conn:
         load_countries(conn)
         for indicator_id in WB_INDICATORS:
             load_wb_indicator(conn, indicator_id, args.start, args.end)
         load_who_vehicles(conn)
+
+        n_values = conn.execute("SELECT COUNT(*) FROM wb_indicator_value").fetchone()[0]
+        n_vehicles = conn.execute("SELECT COUNT(*) FROM who_vehicles").fetchone()[0]
+        log_pipeline_run(
+            conn, "04_acquire_country_indicators.py", n_values + n_vehicles,
+            f"Fetched World Bank indicators {args.start}-{args.end} and WHO vehicle counts",
+        )
     conn.close()
 
 

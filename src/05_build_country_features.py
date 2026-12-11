@@ -16,8 +16,12 @@ Usage (from the repository root, after the acquisition step):
 import argparse
 import sqlite3
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATABASE = PROJECT_ROOT / "data" / "air_quality.db"
 
 # World Bank indicator code -> column name in country_features
 WB_INDICATORS = {
@@ -57,6 +61,17 @@ def log_check(conn, run_at, check_name, n_affected, action):
     print(f"  {check_name}: {n_affected} -> {action}")
 
 
+def log_pipeline_run(conn, script_name, row_count, message):
+    conn.execute(
+        """
+        INSERT INTO pipeline_log
+            (script_name, ran_at, row_count, message)
+        VALUES (?, datetime('now'), ?, ?)
+        """,
+        (script_name, row_count, message),
+    )
+
+
 def latest_at_or_before(df, value_col, target_year):
     df = df[(df["year"] <= target_year) & df[value_col].notna()]
     idx = df.groupby("iso3")["year"].idxmax()
@@ -64,14 +79,18 @@ def latest_at_or_before(df, value_col, target_year):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--db", "--database", dest="db", default="data/air_quality.db")
-    ap.add_argument("--target-year", type=int, default=2025)
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description="Build one row of country indicators per country.")
+    parser.add_argument("--database", "--db", dest="database", type=Path, default=DEFAULT_DATABASE)
+    parser.add_argument("--target-year", type=int, default=2025)
+    args = parser.parse_args()
+    database = args.database.resolve()
     ty = args.target_year
     run_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    conn = sqlite3.connect(args.db)
+    if not database.exists():
+        raise FileNotFoundError(f"Database not found: {database}")
+
+    conn = sqlite3.connect(database)
     conn.executescript(FEATURES_SCHEMA)
 
     countries = pd.read_sql("SELECT * FROM wb_country", conn)
@@ -139,9 +158,13 @@ def main():
     features["target_year"] = ty
     features["built_at"] = run_at
     features.reset_index().to_sql("country_features", conn, if_exists="replace", index=False)
-    conn.commit()
 
     complete = features[list(WB_INDICATORS.values()) + ["vehicles_per_1000"]].notna().all(axis=1)
+    log_pipeline_run(
+        conn, "05_build_country_features.py", len(features),
+        f"Built country features for target year {ty}; {complete.sum()} with all indicators",
+    )
+    conn.commit()
     print(f"\ncountry_features: {len(features)} countries, {complete.sum()} with all indicators")
     conn.close()
 
