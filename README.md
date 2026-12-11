@@ -12,6 +12,10 @@ This project explores weather and air-pollution measurements for the three large
 - `src/run_all.py`: rebuilds `data/air_quality.db` by running all pipeline stages in order
 - `src/load_raw.py`: compatibility entry point for the raw-loading stage
 - `main.py`: examines timestamp gaps between consecutive UTC days for weather and air-quality readings
+- `src/acquisition/acquire_country_indicators.py`: pulls country indicators from the World Bank and WHO APIs into the database
+- `src/processing/build_country_features.py`: builds one row of country indicators per country
+- `src/processing/check_country_join.py`: checks how well the air quality country codes match the country indicators
+- `docs/country_indicators.md`: sources, data quality checks and join results for the country indicators
 
 ## Getting started
 
@@ -51,6 +55,20 @@ python src/data_analysis.py 2>&1 | tee reports/data_audit_console.txt
 
 The audit writes `reports/data_audit_report.txt` plus supporting CSV summaries for missing values, numeric ranges, daily coverage, city coverage, low-coverage cities, and timestamp-gap anomalies. Use `--database` or `--output-dir` to override the default paths.
 
+## Country indicators
+
+Country-level context for each reading: urban population share, GDP per capita, energy use per capita and vehicles per 1,000 people. These need the `requests` package as well (`python -m pip install requests`). After the air quality pipeline has run, from the project root:
+
+```bash
+python src/acquisition/acquire_country_indicators.py
+python src/processing/build_country_features.py
+python src/processing/check_country_join.py
+```
+
+See [`docs/country_indicators.md`](docs/country_indicators.md) for details.
+
 ## Data sources
 
 OpenWeather current weather and air-pollution APIs, and GeoNames city and country data. See [`data/raw/README.md`](data/raw/README.md) for collection details.
+
+World Bank World Development Indicators API and WHO Global Health Observatory API for the country indicators.

@@ -19,3 +19,14 @@ venv/
 /data/air_quality.db-*
 /data/raw/openweather_weather_airpollution_top3cities_per_country.parquet
 /data/air_quality_backup.db
+
+# Other local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Notebooks and editors
+.ipynb_checkpoints/
+Thumbs.db
+.vscode/
+.idea/
