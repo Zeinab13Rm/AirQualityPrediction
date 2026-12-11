@@ -23,8 +23,10 @@ From the repository root:
 ```bash
 python src/acquisition/acquire_country_indicators.py --start 2010 --end 2025
 python src/processing/build_country_features.py --target-year 2025
-python src/processing/check_country_join.py --air-db data/air_quality.db
+python src/processing/check_country_join.py
 ```
+
+All three write to the shared database, `data/air_quality.db`, and run at the end of `python src/run_all.py`. Because `run_all.py` deletes and rebuilds the database, the country tables are recreated on every full rebuild.
 
 The acquisition step stores every raw API response in `raw_api_response` and records each request in `ingestion_log` (endpoint, time, record count, SHA-256 hash) before anything is parsed.
 

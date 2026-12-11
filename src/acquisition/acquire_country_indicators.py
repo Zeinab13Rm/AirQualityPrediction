@@ -211,7 +211,7 @@ def load_who_vehicles(conn):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default="data/project.db")
+    ap.add_argument("--db", "--database", dest="db", default="data/air_quality.db")
     ap.add_argument("--start", type=int, default=2010)
     ap.add_argument("--end", type=int, default=2025)
     args = ap.parse_args()

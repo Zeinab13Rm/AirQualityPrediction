@@ -19,10 +19,10 @@ This project explores weather and air-pollution measurements for the three large
 
 ## Getting started
 
-Requires Python 3 and the `pandas`, `numpy`, and `matplotlib` packages. From the project root, install them with:
+Requires Python 3 and the `pandas`, `numpy`, `matplotlib`, and `requests` packages. From the project root, install them with:
 
 ```bash
-python -m pip install pandas numpy matplotlib
+python -m pip install -r requirements.txt
 ```
 
 The source CSV is stored in `data/raw/` and is required to rebuild the database. Keep it in place so `python src/run_all.py` can find the default input path.
@@ -57,7 +57,7 @@ The audit writes `reports/data_audit_report.txt` plus supporting CSV summaries f
 
 ## Country indicators
 
-Country-level context for each reading: urban population share, GDP per capita, energy use per capita and vehicles per 1,000 people. These need the `requests` package as well (`python -m pip install requests`). After the air quality pipeline has run, from the project root:
+Country-level context for each reading: urban population share, GDP per capita, energy use per capita and vehicles per 1,000 people. The tables are written to `data/air_quality.db`, and `python src/run_all.py` runs these steps after the air quality stages. The acquisition step calls the World Bank and WHO APIs, so it needs an internet connection. To rerun them on their own, from the project root:
 
 ```bash
 python src/acquisition/acquire_country_indicators.py

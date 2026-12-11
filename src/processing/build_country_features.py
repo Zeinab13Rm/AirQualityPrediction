@@ -65,7 +65,7 @@ def latest_at_or_before(df, value_col, target_year):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default="data/project.db")
+    ap.add_argument("--db", "--database", dest="db", default="data/air_quality.db")
     ap.add_argument("--target-year", type=int, default=2025)
     args = ap.parse_args()
     ty = args.target_year

@@ -6,7 +6,7 @@ which have no match in country_features, and which match but are missing
 one or more indicators. Results are written to dq_log in the project database.
 
 Usage (from the repository root):
-    python src/processing/check_country_join.py --air-db data/air_quality.db
+    python src/processing/check_country_join.py
 """
 
 import argparse
@@ -25,7 +25,7 @@ FEATURE_COLUMNS = [
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default="data/project.db")
+    ap.add_argument("--db", "--database", dest="db", default="data/air_quality.db")
     ap.add_argument("--air-db", default="data/air_quality.db")
     ap.add_argument("--air-table", default="raw_readings")
     args = ap.parse_args()
