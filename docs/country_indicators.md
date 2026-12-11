@@ -12,7 +12,7 @@ Country-level context for the air quality data: urbanisation, wealth, energy use
 | Population | World Bank WDI API | `SP.POP.TOTL` | CC BY 4.0 |
 | Registered vehicles | WHO Global Health Observatory API | `RS_194` | WHO terms of use |
 
-The World Bank's "Motor vehicles per 1,000 people" series (`IS.VEH.NVEH.P3`) is an archived Africa Development Indicators table that ends in 2010. Vehicles per 1,000 people is therefore derived as WHO registered vehicles divided by World Bank population for the same year, times 1,000. Most WHO counts are from 2015 to 2017.
+The World Bank's "Motor vehicles per 1,000 people" series (`IS.VEH.NVEH.P3`) is an archived Africa Development Indicators table that ends in 2010. Vehicles per 1,000 people is therefore derived as WHO registered vehicles divided by World Bank population for the same year, times 1,000. Most WHO counts are from 2015 to 2017. With a 2025 target year, the 10-year rule removes the counts for 10 countries whose latest figure is from before 2015; this is recorded in `dq_log`.
 
 The air quality readings run from April to November 2026. Annual figures for 2026 are only published after the year ends, so the target year is 2025, the latest complete year before the readings. Urban population and GDP per capita are available for 2025; energy use falls back to 2024.
 
@@ -26,9 +26,9 @@ python src/05_build_country_features.py --target-year 2025
 python src/06_check_country_join.py
 ```
 
-All three write to the shared database, `data/air_quality.db`, and run at the end of `python src/run_all.py`. Because `run_all.py` deletes and rebuilds the database, the country tables are recreated on every full rebuild.
+All three write to the same database file as the air quality pipeline, `data/air_quality.db`, and run at the end of `python src/run_all.py`. Because `run_all.py` deletes and rebuilds the database, the country tables are recreated on every full rebuild. The three scripts expect the database to exist already, so steps 01 to 03 must have run first; otherwise they stop with a "Database not found" error. Each script also adds one row to the `pipeline_log` table.
 
-The acquisition step stores every raw API response in `raw_api_response` and records each request in `ingestion_log` (endpoint, time, record count, SHA-256 hash) before anything is parsed.
+The acquisition step stores every raw API response in `raw_api_response` and records each request in `ingestion_log` (endpoint, time, record count, SHA-256 hash) before anything is parsed. Running the acquisition step again on its own adds a new set of rows to these two tables, so they keep a record of every fetch; the parsed tables are replaced, not duplicated.
 
 The build step writes one row per country to `country_features`. For each indicator it takes the latest value at or before the target year and keeps that year in a `<field>_year` column. Every check is recorded in `dq_log`.
 
