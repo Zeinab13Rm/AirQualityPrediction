@@ -23,7 +23,19 @@ Load the CSV into the local database with:
 python src/load_raw.py
 ```
 
-The analysis script currently expects the CSV at a different path. Before running `main.py`, update its input path to `data/raw/openweather_weather_airpollution_top3cities_per_country.csv`.
+Generate a comprehensive raw-data audit with:
+
+```bash
+python src/data_analysis.py
+```
+
+To mirror the terminal output to an additional text file:
+
+```bash
+python src/data_analysis.py 2>&1 | tee reports/data_audit_console.txt
+```
+
+The audit writes `reports/data_audit_report.txt` plus supporting CSV summaries for missing values, numeric ranges, daily coverage, city coverage, low-coverage cities, and timestamp-gap anomalies. Use `--database` or `--output-dir` to override the default paths.
 
 ## Data sources
 
