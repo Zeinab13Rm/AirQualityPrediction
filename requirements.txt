@@ -2,3 +2,7 @@ requests>=2.31
 pandas>=2.1
 numpy
 matplotlib
+seaborn
+scikit-learn
+python-dotenv
+jupyter

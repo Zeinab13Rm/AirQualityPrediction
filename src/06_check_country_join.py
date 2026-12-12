@@ -1,7 +1,7 @@
 """
 Checks how well the air quality readings join to country_features.
 
-Reads the distinct country codes from the air quality database and reports
+Reads the distinct country codes from the clean countries table and reports
 which have no match in country_features, and which match but are missing
 one or more indicators. Results are written to dq_log in the project database.
 
@@ -42,7 +42,7 @@ def main():
     parser = argparse.ArgumentParser(description="Check how air quality country codes match the country indicators.")
     parser.add_argument("--database", "--db", dest="database", type=Path, default=DEFAULT_DATABASE)
     parser.add_argument("--air-db", type=Path, default=DEFAULT_DATABASE)
-    parser.add_argument("--air-table", default="raw_readings")
+    parser.add_argument("--air-table", default="countries")
     args = parser.parse_args()
     database = args.database.resolve()
     air_db = args.air_db.resolve()
@@ -53,6 +53,7 @@ def main():
             raise FileNotFoundError(f"Database not found: {path}")
 
     with sqlite3.connect(air_db) as air:
+        air.execute("PRAGMA foreign_keys = ON")
         codes = pd.read_sql(
             f"SELECT DISTINCT country_code FROM {args.air_table} "
             "WHERE country_code IS NOT NULL AND country_code != ''",
@@ -60,6 +61,7 @@ def main():
         )["country_code"]
 
     conn = sqlite3.connect(database)
+    conn.execute("PRAGMA foreign_keys = ON")
     features = pd.read_sql(
         f"SELECT iso2, name, {', '.join(FEATURE_COLUMNS)} FROM country_features", conn
     )

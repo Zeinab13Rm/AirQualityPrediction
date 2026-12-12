@@ -22,6 +22,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "air_quality.db"
+SCHEMA_FILE = PROJECT_ROOT / "sql" / "country_features_schema.sql"
 
 # World Bank indicator code -> column name in country_features
 WB_INDICATORS = {
@@ -30,17 +31,6 @@ WB_INDICATORS = {
     "EG.USE.PCAP.KG.OE": "energy_use_kgoe_per_capita",
     "SP.POP.TOTL": "population",
 }
-
-FEATURES_SCHEMA = """
-CREATE TABLE IF NOT EXISTS dq_log (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    run_at      TEXT NOT NULL,
-    dataset     TEXT NOT NULL,
-    check_name  TEXT NOT NULL,
-    n_affected  INTEGER NOT NULL,
-    action      TEXT NOT NULL
-);
-"""
 
 VALID_RANGES = {
     "urban_pop_pct": (0, 100),
@@ -91,7 +81,9 @@ def main():
         raise FileNotFoundError(f"Database not found: {database}")
 
     conn = sqlite3.connect(database)
-    conn.executescript(FEATURES_SCHEMA)
+    conn.execute("PRAGMA foreign_keys = ON")
+    # The schema file drops and recreates country_features (dq_log is kept).
+    conn.executescript(SCHEMA_FILE.read_text(encoding="utf-8"))
 
     countries = pd.read_sql("SELECT * FROM wb_country", conn)
     values = pd.read_sql("SELECT iso3, indicator_id, year, value FROM wb_indicator_value", conn)
@@ -157,7 +149,7 @@ def main():
 
     features["target_year"] = ty
     features["built_at"] = run_at
-    features.reset_index().to_sql("country_features", conn, if_exists="replace", index=False)
+    features.reset_index().to_sql("country_features", conn, if_exists="append", index=False)
 
     complete = features[list(WB_INDICATORS.values()) + ["vehicles_per_1000"]].notna().all(axis=1)
     log_pipeline_run(

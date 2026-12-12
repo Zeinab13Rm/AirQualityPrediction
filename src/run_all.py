@@ -40,7 +40,7 @@ def main():
     )
 
     for script, arguments in scripts:
-        print(f"\nRunning {script}")
+        print(f"\nRunning {script}", flush=True)
         subprocess.run(
             [sys.executable, str(SRC_DIR / script), *arguments],
             cwd=PROJECT_ROOT,

@@ -21,6 +21,7 @@ import requests
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = PROJECT_ROOT / "data" / "air_quality.db"
+SCHEMA_FILE = PROJECT_ROOT / "sql" / "country_indicators_schema.sql"
 
 WB_BASE = "https://api.worldbank.org/v2"
 WHO_BASE = "https://ghoapi.azureedge.net/api"
@@ -34,61 +35,19 @@ WB_INDICATORS = {
 
 WHO_VEHICLES = "RS_194"  # Number of registered vehicles
 
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS ingestion_log (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    source        TEXT NOT NULL,
-    endpoint      TEXT NOT NULL,
-    fetched_at    TEXT NOT NULL,
-    http_status   INTEGER,
-    n_records     INTEGER,
-    sha256        TEXT,
-    note          TEXT
-);
 
-CREATE TABLE IF NOT EXISTS raw_api_response (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    ingestion_id  INTEGER NOT NULL REFERENCES ingestion_log(id),
-    source        TEXT NOT NULL,
-    dataset       TEXT NOT NULL,
-    page          INTEGER NOT NULL,
-    payload       TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS wb_country (
-    iso3          TEXT PRIMARY KEY,
-    iso2          TEXT,
-    name          TEXT NOT NULL,
-    region        TEXT,
-    income_level  TEXT,
-    capital       TEXT,
-    longitude     REAL,
-    latitude      REAL,
-    is_aggregate  INTEGER NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS wb_indicator_value (
-    iso3          TEXT NOT NULL,
-    indicator_id  TEXT NOT NULL,
-    year          INTEGER NOT NULL,
-    value         REAL,
-    obs_status    TEXT,
-    ingestion_id  INTEGER NOT NULL REFERENCES ingestion_log(id),
-    PRIMARY KEY (iso3, indicator_id, year)
-);
-
-CREATE TABLE IF NOT EXISTS who_vehicles (
-    iso3          TEXT NOT NULL,
-    year          INTEGER NOT NULL,
-    registered_vehicles REAL,
-    ingestion_id  INTEGER NOT NULL REFERENCES ingestion_log(id),
-    PRIMARY KEY (iso3, year)
-);
-
-CREATE INDEX IF NOT EXISTS idx_wbv_indicator_year
-    ON wb_indicator_value (indicator_id, year);
-"""
-
+def record_sources(conn, start, end):
+    """Write one provenance row per API to the sources table."""
+    retrieved = now_utc()
+    rows = [
+        ("world_bank_wdi", "World Development Indicators: " + ", ".join(WB_INDICATORS),
+         "World Bank", WB_BASE, "CC BY 4.0", retrieved, f"annual, {start}-{end}",
+         "Fetched through the World Bank API v2; raw responses in raw_api_response"),
+        ("who_gho_rs194", f"Global Health Observatory: {WHO_VEHICLES} (registered vehicles)",
+         "World Health Organization", f"{WHO_BASE}/{WHO_VEHICLES}", "WHO terms of use", retrieved,
+         "annual, all years published", "Fetched through the GHO OData API; raw responses in raw_api_response"),
+    ]
+    conn.executemany("INSERT OR REPLACE INTO sources VALUES (?, ?, ?, ?, ?, ?, ?, ?)", rows)
 
 def now_utc():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -235,12 +194,14 @@ def main():
         raise FileNotFoundError(f"Database not found: {database}")
 
     conn = sqlite3.connect(database)
-    conn.executescript(SCHEMA)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(SCHEMA_FILE.read_text(encoding="utf-8"))
     with conn:
         load_countries(conn)
         for indicator_id in WB_INDICATORS:
             load_wb_indicator(conn, indicator_id, args.start, args.end)
         load_who_vehicles(conn)
+        record_sources(conn, args.start, args.end)
 
         n_values = conn.execute("SELECT COUNT(*) FROM wb_indicator_value").fetchone()[0]
         n_vehicles = conn.execute("SELECT COUNT(*) FROM who_vehicles").fetchone()[0]

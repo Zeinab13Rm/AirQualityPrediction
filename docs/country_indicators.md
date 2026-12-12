@@ -14,7 +14,7 @@ Country-level context for the air quality data: urbanisation, wealth, energy use
 
 The World Bank's "Motor vehicles per 1,000 people" series (`IS.VEH.NVEH.P3`) is an archived Africa Development Indicators table that ends in 2010. Vehicles per 1,000 people is therefore derived as WHO registered vehicles divided by World Bank population for the same year, times 1,000. Most WHO counts are from 2015 to 2017. With a 2025 target year, the 10-year rule removes the counts for 10 countries whose latest figure is from before 2015; this is recorded in `dq_log`.
 
-The air quality readings run from April to November 2026. Annual figures for 2026 are only published after the year ends, so the target year is 2025, the latest complete year before the readings. Urban population and GDP per capita are available for 2025; energy use falls back to 2024.
+The air quality readings run from April to early December 2026. Annual figures for 2026 are only published after the year ends, so the target year is 2025, the latest complete year before the readings. Urban population and GDP per capita are available for 2025; energy use falls back to 2024.
 
 ## Run
 
@@ -47,7 +47,7 @@ With `--target-year 2025` this gives 217 countries, 126 of them with all indicat
 
 ## Join to the air quality data
 
-`06_check_country_join.py` matches the distinct `country_code` values (ISO2, from GeoNames) in the air quality readings against `country_features.iso2` and logs the result to `dq_log`.
+`06_check_country_join.py` matches the `country_code` values (ISO2, from GeoNames) in the clean `countries` table against `country_features.iso2` and logs the result to `dq_log`.
 
 | Result | Countries |
 |---|---|
@@ -65,5 +65,6 @@ Namibia does not appear in the air quality data. Its ISO2 code is "NA", which pa
 - `wb_country`: ISO3 (primary key), ISO2, name, region, income level, capital coordinates, aggregate flag
 - `wb_indicator_value`: ISO3, indicator, year, value (long format)
 - `who_vehicles`: ISO3, year, registered vehicles
-- `country_features`: one row per country, joins on `iso2` or `iso3`
+- `country_features`: one row per country, joins on `iso2` or `iso3`; defined in `sql/country_features_schema.sql`
 - `ingestion_log`, `raw_api_response`, `dq_log`: provenance and data quality records
+- `sources`: one provenance row per dataset (URL, licence, retrieval date)

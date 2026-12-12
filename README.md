@@ -5,10 +5,14 @@ This project explores weather and air-pollution measurements for the three large
 ## Project files
 
 - `data/raw/`: source dataset in CSV and Parquet formats, with dataset details in `README.md`
-- `sql/schema.sql`: SQL schema for clean, feature, and pipeline-log tables
+- `sql/`: SQL schema scripts for the main database and country-indicator tables
+- `sql/schema.sql`: base schema for clean, feature, and pipeline-log tables
+- `sql/country_indicators_schema.sql`: schema for World Bank and WHO acquisition tables
+- `sql/country_features_schema.sql`: schema for country-feature data-quality logs
 - `src/01_load_raw.py`: rebuilds the schema and loads the CSV into `raw_readings`
-- `src/02_clean_to_tables.py`: creates normalized country, location, source, and reading tables
-- `src/03_build_features.py`: builds the model feature and label table
+- `src/02_clean_to_tables.py`: cleans `raw_readings` into the country, location, source and reading tables, printing a count at every step (the cleaning log, also stored in `pipeline_log`)
+- `src/03_build_features.py`: builds `model_features`, one row per next-day pair (label `label_aqi_next` = AQI of the same city's next reading 20 to 28 hours later), with today's values, lag features and calendar features
+- `src/pipeline_utils.py`: helpers shared by the steps (the 20 to 28 hour gap rule, timestamp parsing, logging)
 - `src/04_acquire_country_indicators.py`: pulls country indicators from the World Bank and WHO APIs into the database
 - `src/05_build_country_features.py`: builds one row of country indicators per country
 - `src/06_check_country_join.py`: checks how well the air quality country codes match the country indicators
@@ -19,7 +23,7 @@ This project explores weather and air-pollution measurements for the three large
 
 ## Getting started
 
-Requires Python 3 and the `pandas`, `numpy`, `matplotlib`, and `requests` packages. From the project root, install them with:
+Requires Python 3 and the packages in `requirements.txt`. From the project root, install them with:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -40,6 +44,26 @@ python src/01_load_raw.py
 python src/02_clean_to_tables.py
 python src/03_build_features.py
 ```
+
+Rerunning step 02 empties `model_features`, so run step 03 after it.
+
+## Cleaning summary
+
+`02_clean_to_tables.py` applies the fixes found in the audit (`reports/data_audit_report.txt`):
+
+| Problem | Rows affected | Action |
+|---|---|---|
+| No `air_time_utc` timestamp | 583 | Dropped |
+| Duplicate (city, timestamp) or two readings on one UTC day | 0 | Checked |
+| Continent empty for 29 North/Central American and Caribbean countries ("NA" read as missing) | 16,634 | Filled with "NA" |
+| Same `geonameid` with two spellings (5 cities, e.g. Geneva/Geneve) | 165 | Most frequent spelling kept |
+| Cities with fewer than 30 valid next-day pairs (6 cities) | 86 | Dropped |
+| Values outside physical ranges (negative pollutants, humidity outside 0 to 100, AQI outside 1 to 5) | 0 | Checked |
+| `wind_gust` / `visibility` missing | 44,539 / 141 | Kept as NULL; imputed in modelling from the training split only |
+
+Result: 131,744 readings for 592 cities in 209 countries. `03_build_features.py` then keeps 129,865 next-day pairs. It drops each city's last reading (592) and readings whose next reading is not 20 to 28 hours later (1,287, around 26 Apr, 11 to 12 Aug and 28 Nov).
+
+The author-derived columns `target_aqi_class`, `target_pm25` and `target_pm10` hold **today's** values, not tomorrow's, and are never used. Persistence ("tomorrow's AQI equals today's") is right for 73.3% of the pairs, which is the baseline to beat.
 
 Generate a comprehensive raw-data audit with:
 
