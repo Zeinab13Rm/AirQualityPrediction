@@ -1,9 +1,10 @@
 """
 Shared evaluation for the next-day AQI models.
 
-Every model is scored the same way so the results can be compared. Call
-evaluate_classifier() with the true and predicted AQI classes on the test
-set. It prints the scores and saves a confusion matrix plot to reports/.
+Every model is scored the same way so the results can be compared in one
+table. Call evaluate_classifier() with the true and predicted AQI classes on
+the test set. It prints the scores, saves a confusion matrix plot to
+reports/, and adds a row to the model_results table in the database.
 
     from evaluation import evaluate_classifier, persistence_baseline
 
@@ -11,6 +12,9 @@ set. It prints the scores and saves a confusion matrix plot to reports/.
     evaluate_classifier(y_test, tree.predict(X_test), "Decision tree")
 """
 
+import json
+import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib
@@ -27,10 +31,27 @@ from sklearn.metrics import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATABASE = PROJECT_ROOT / "data" / "air_quality.db"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 
 AQI_CLASSES = [1, 2, 3, 4, 5]
 AQI_NAMES = ["Good", "Fair", "Moderate", "Poor", "Very Poor"]
+
+RESULTS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS model_results (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_at          TEXT NOT NULL,
+    model_name      TEXT NOT NULL,
+    split_name      TEXT NOT NULL,
+    n_rows          INTEGER NOT NULL,
+    accuracy        REAL NOT NULL,
+    macro_f1        REAL NOT NULL,
+    weighted_f1     REAL NOT NULL,
+    per_class_json  TEXT NOT NULL,
+    confusion_json  TEXT NOT NULL,
+    notes           TEXT
+);
+"""
 
 
 def persistence_baseline(features, today_column="aqi"):
@@ -38,8 +59,9 @@ def persistence_baseline(features, today_column="aqi"):
     return features[today_column].astype(int)
 
 
-def evaluate_classifier(y_true, y_pred, model_name, split_name="test", save_plot=True):
-    """Score one model's predictions and save its confusion matrix."""
+def evaluate_classifier(y_true, y_pred, model_name, split_name="test", notes="",
+                        database=DEFAULT_DATABASE, save_plot=True):
+    """Score one model's predictions, save its confusion matrix and log the result."""
     y_true = pd.Series(y_true).astype(int).to_numpy()
     y_pred = pd.Series(y_pred).astype(int).to_numpy()
 
@@ -70,6 +92,16 @@ def evaluate_classifier(y_true, y_pred, model_name, split_name="test", save_plot
         slug = "_".join("".join(c if c.isalnum() else " " for c in model_name.lower()).split())
         fig.savefig(REPORTS_DIR / f"confusion_{slug}_{split_name}.png", dpi=150)
         plt.close(fig)
+
+    with sqlite3.connect(database) as conn:
+        conn.executescript(RESULTS_SCHEMA)
+        conn.execute(
+            "INSERT INTO model_results (run_at, model_name, split_name, n_rows, accuracy, macro_f1, "
+            "weighted_f1, per_class_json, confusion_json, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (datetime.now(timezone.utc).isoformat(timespec="seconds"), model_name, split_name,
+             len(y_true), accuracy, macro_f1, weighted_f1, json.dumps(per_class),
+             json.dumps(matrix.tolist()), notes),
+        )
 
     return {"accuracy": accuracy, "macro_f1": macro_f1, "weighted_f1": weighted_f1,
             "per_class": per_class, "confusion_matrix": matrix}
