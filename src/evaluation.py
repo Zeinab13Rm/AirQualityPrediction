@@ -10,6 +10,9 @@ reports/, and adds a row to the model_results table in the database.
 
     evaluate_classifier(y_test, persistence_baseline(X_test), "Baseline: tomorrow = today")
     evaluate_classifier(y_test, tree.predict(X_test), "Decision tree")
+
+To compare everything run so far:
+    python src/evaluation.py
 """
 
 import json
@@ -105,3 +108,23 @@ def evaluate_classifier(y_true, y_pred, model_name, split_name="test", notes="",
 
     return {"accuracy": accuracy, "macro_f1": macro_f1, "weighted_f1": weighted_f1,
             "per_class": per_class, "confusion_matrix": matrix}
+
+
+def compare_results(database=DEFAULT_DATABASE):
+    """Latest result for each model and split, best macro F1 first."""
+    with sqlite3.connect(database) as conn:
+        conn.executescript(RESULTS_SCHEMA)
+        return pd.read_sql(
+            """
+            SELECT model_name, split_name, n_rows, ROUND(accuracy, 3) AS accuracy,
+                   ROUND(macro_f1, 3) AS macro_f1, ROUND(weighted_f1, 3) AS weighted_f1, run_at, notes
+            FROM model_results
+            WHERE id IN (SELECT MAX(id) FROM model_results GROUP BY model_name, split_name)
+            ORDER BY split_name, macro_f1 DESC
+            """,
+            conn,
+        )
+
+
+if __name__ == "__main__":
+    print(compare_results().to_string(index=False))
