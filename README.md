@@ -17,6 +17,8 @@ This project explores weather and air-pollution measurements for the three large
 - `src/05_build_country_features.py`: builds one row of country indicators per country
 - `src/06_check_country_join.py`: checks how well the air quality country codes match the country indicators
 - `src/07_train_models.py`: trains and evaluates the next-day models
+- `src/08_tune_hyperparameters.py`: searches model settings on training and validation data; run before `07_train_models.py`
+- `src/09_feature_experiments.py`: tries longer history and other new inputs on validation data only
 - `src/run_all.py`: rebuilds `data/air_quality.db` by running all pipeline stages in order
 - `src/load_raw.py`: compatibility entry point for the raw-loading stage
 - `main.py`: examines timestamp gaps between consecutive UTC days for weather and air-quality readings
@@ -92,7 +94,8 @@ python src/07_train_models.py
 
 Neither script is part of `run_all.py`. The settings search takes about half an hour, the training script several minutes.
 
-- **Split:** countries are dealt into 5 groups within continents (seed 42). In each of 5 rounds one group is the test set (from 1 November), the next is the validation set (September and October) and the other three are the training set (before 1 September). Test predictions of the 5 rounds are pooled before scoring.\n- **Models:** random forest, SVM (fitted on at most 15,000 rows), KNN and a small neural network, compared with majority-class and persistence baselines.
+- **Split:** countries are dealt into 5 groups within continents (seed 42). In each of 5 rounds one group is the test set (from 1 November), the next is the validation set (September and October) and the other three are the training set (before 1 September). Test predictions of the 5 rounds are pooled before scoring.
+- **Models:** random forest, SVM (fitted on at most 15,000 rows), KNN and a small neural network, compared with majority-class and persistence baselines.
 - **Preprocessing:** median imputation (with a "was missing" flag, except for `wind_gust`), log transform of pollutants, scaling and clipping to +/-10, all fitted on the fitting rows only. The database keeps the NULLs.
 - **Selection:** `08_tune_hyperparameters.py` searches settings on training and validation data only. In each round, settings, model and input set are chosen on that round's validation macro-F1.
 - **Measures:** macro-F1 (main), accuracy, within-one-category accuracy, mean error per class in categories, and quadratic weighted kappa, because the categories are ordered.
