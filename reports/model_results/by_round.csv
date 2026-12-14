@@ -1,0 +1,6 @@
+round,chosen_model,chosen_features,test_rows,model_macro_f1,persistence_macro_f1
+1,random_forest,4_plus_country,3861,0.656,0.6459
+2,random_forest,3_plus_weather,4026,0.5918,0.5909
+3,svm,1_history,3861,0.6314,0.6367
+4,svm,1_history,3795,0.6134,0.6573
+5,random_forest,3_plus_weather,3712,0.6296,0.6293

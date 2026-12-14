@@ -1,0 +1,201 @@
+round,model,features,validation_macro_f1
+1,random_forest,history (2 days),0.59571
+1,random_forest,history (7 days),0.59133
+1,random_forest,history + closeness,0.58102
+1,random_forest,history + all new,0.58579
+1,random_forest,weather set,0.60031
+1,random_forest,weather set + 7 days,0.60717
+1,random_forest,weather set + trend,0.5989
+1,random_forest,weather set + closeness,0.58701
+1,random_forest,weather set + season/place,0.6031
+1,random_forest,weather set + all new,0.60019
+1,svm,history (2 days),0.60104
+1,svm,history (7 days),0.59046
+1,svm,history + closeness,0.58475
+1,svm,history + all new,0.55787
+1,svm,weather set,0.56348
+1,svm,weather set + 7 days,0.54522
+1,svm,weather set + trend,0.56013
+1,svm,weather set + closeness,0.51969
+1,svm,weather set + season/place,0.53841
+1,svm,weather set + all new,0.50729
+1,knn,history (2 days),0.58565
+1,knn,history (7 days),0.56576
+1,knn,history + closeness,0.53958
+1,knn,history + all new,0.52803
+1,knn,weather set,0.53996
+1,knn,weather set + 7 days,0.54848
+1,knn,weather set + trend,0.53507
+1,knn,weather set + closeness,0.54464
+1,knn,weather set + season/place,0.54148
+1,knn,weather set + all new,0.53706
+1,ann,history (2 days),0.59568
+1,ann,history (7 days),0.58142
+1,ann,history + closeness,0.52496
+1,ann,history + all new,0.56004
+1,ann,weather set,0.54091
+1,ann,weather set + 7 days,0.53197
+1,ann,weather set + trend,0.52039
+1,ann,weather set + closeness,0.49382
+1,ann,weather set + season/place,0.49892
+1,ann,weather set + all new,0.48782
+2,random_forest,history (2 days),0.64751
+2,random_forest,history (7 days),0.63663
+2,random_forest,history + closeness,0.64677
+2,random_forest,history + all new,0.65771
+2,random_forest,weather set,0.65586
+2,random_forest,weather set + 7 days,0.65537
+2,random_forest,weather set + trend,0.65618
+2,random_forest,weather set + closeness,0.65083
+2,random_forest,weather set + season/place,0.65788
+2,random_forest,weather set + all new,0.6595
+2,svm,history (2 days),0.65485
+2,svm,history (7 days),0.59257
+2,svm,history + closeness,0.57925
+2,svm,history + all new,0.49708
+2,svm,weather set,0.58871
+2,svm,weather set + 7 days,0.58195
+2,svm,weather set + trend,0.60995
+2,svm,weather set + closeness,0.60109
+2,svm,weather set + season/place,0.5703
+2,svm,weather set + all new,0.58086
+2,knn,history (2 days),0.64986
+2,knn,history (7 days),0.59535
+2,knn,history + closeness,0.62422
+2,knn,history + all new,0.61464
+2,knn,weather set,0.55105
+2,knn,weather set + 7 days,0.57995
+2,knn,weather set + trend,0.56675
+2,knn,weather set + closeness,0.57424
+2,knn,weather set + season/place,0.55219
+2,knn,weather set + all new,0.59751
+2,ann,history (2 days),0.63675
+2,ann,history (7 days),0.62734
+2,ann,history + closeness,0.61009
+2,ann,history + all new,0.60669
+2,ann,weather set,0.56488
+2,ann,weather set + 7 days,0.54086
+2,ann,weather set + trend,0.54485
+2,ann,weather set + closeness,0.47829
+2,ann,weather set + season/place,0.47691
+2,ann,weather set + all new,0.55506
+3,random_forest,history (2 days),0.62011
+3,random_forest,history (7 days),0.62147
+3,random_forest,history + closeness,0.61286
+3,random_forest,history + all new,0.6195
+3,random_forest,weather set,0.62868
+3,random_forest,weather set + 7 days,0.62579
+3,random_forest,weather set + trend,0.63124
+3,random_forest,weather set + closeness,0.63361
+3,random_forest,weather set + season/place,0.62897
+3,random_forest,weather set + all new,0.6265
+3,svm,history (2 days),0.64324
+3,svm,history (7 days),0.63887
+3,svm,history + closeness,0.61913
+3,svm,history + all new,0.60743
+3,svm,weather set,0.57509
+3,svm,weather set + 7 days,0.57731
+3,svm,weather set + trend,0.56877
+3,svm,weather set + closeness,0.55704
+3,svm,weather set + season/place,0.56844
+3,svm,weather set + all new,0.57372
+3,knn,history (2 days),0.63315
+3,knn,history (7 days),0.57799
+3,knn,history + closeness,0.59545
+3,knn,history + all new,0.59478
+3,knn,weather set,0.55225
+3,knn,weather set + 7 days,0.55727
+3,knn,weather set + trend,0.55003
+3,knn,weather set + closeness,0.55751
+3,knn,weather set + season/place,0.5389
+3,knn,weather set + all new,0.56352
+3,ann,history (2 days),0.62315
+3,ann,history (7 days),0.61901
+3,ann,history + closeness,0.56676
+3,ann,history + all new,0.5905
+3,ann,weather set,0.55981
+3,ann,weather set + 7 days,0.54084
+3,ann,weather set + trend,0.55552
+3,ann,weather set + closeness,0.5425
+3,ann,weather set + season/place,0.5275
+3,ann,weather set + all new,0.52245
+4,random_forest,history (2 days),0.63255
+4,random_forest,history (7 days),0.60644
+4,random_forest,history + closeness,0.63275
+4,random_forest,history + all new,0.63142
+4,random_forest,weather set,0.6254
+4,random_forest,weather set + 7 days,0.61533
+4,random_forest,weather set + trend,0.61651
+4,random_forest,weather set + closeness,0.61909
+4,random_forest,weather set + season/place,0.61361
+4,random_forest,weather set + all new,0.63288
+4,svm,history (2 days),0.6427
+4,svm,history (7 days),0.60326
+4,svm,history + closeness,0.59644
+4,svm,history + all new,0.61562
+4,svm,weather set,0.60662
+4,svm,weather set + 7 days,0.62974
+4,svm,weather set + trend,0.63149
+4,svm,weather set + closeness,0.61355
+4,svm,weather set + season/place,0.60044
+4,svm,weather set + all new,0.63159
+4,knn,history (2 days),0.62454
+4,knn,history (7 days),0.61498
+4,knn,history + closeness,0.59548
+4,knn,history + all new,0.6119
+4,knn,weather set,0.5697
+4,knn,weather set + 7 days,0.57641
+4,knn,weather set + trend,0.57533
+4,knn,weather set + closeness,0.5891
+4,knn,weather set + season/place,0.55437
+4,knn,weather set + all new,0.58792
+4,ann,history (2 days),0.63444
+4,ann,history (7 days),0.61947
+4,ann,history + closeness,0.63008
+4,ann,history + all new,0.60556
+4,ann,weather set,0.59731
+4,ann,weather set + 7 days,0.58696
+4,ann,weather set + trend,0.57951
+4,ann,weather set + closeness,0.58703
+4,ann,weather set + season/place,0.57062
+4,ann,weather set + all new,0.59926
+5,random_forest,history (2 days),0.66855
+5,random_forest,history (7 days),0.66971
+5,random_forest,history + closeness,0.68107
+5,random_forest,history + all new,0.68316
+5,random_forest,weather set,0.68327
+5,random_forest,weather set + 7 days,0.66942
+5,random_forest,weather set + trend,0.68152
+5,random_forest,weather set + closeness,0.68166
+5,random_forest,weather set + season/place,0.68634
+5,random_forest,weather set + all new,0.67731
+5,svm,history (2 days),0.67476
+5,svm,history (7 days),0.65452
+5,svm,history + closeness,0.63276
+5,svm,history + all new,0.57284
+5,svm,weather set,0.63632
+5,svm,weather set + 7 days,0.61682
+5,svm,weather set + trend,0.62663
+5,svm,weather set + closeness,0.60758
+5,svm,weather set + season/place,0.63644
+5,svm,weather set + all new,0.59844
+5,knn,history (2 days),0.66145
+5,knn,history (7 days),0.60712
+5,knn,history + closeness,0.67343
+5,knn,history + all new,0.63036
+5,knn,weather set,0.60848
+5,knn,weather set + 7 days,0.60854
+5,knn,weather set + trend,0.57511
+5,knn,weather set + closeness,0.63012
+5,knn,weather set + season/place,0.60882
+5,knn,weather set + all new,0.62562
+5,ann,history (2 days),0.66887
+5,ann,history (7 days),0.65852
+5,ann,history + closeness,0.61828
+5,ann,history + all new,0.63899
+5,ann,weather set,0.62575
+5,ann,weather set + 7 days,0.62728
+5,ann,weather set + trend,0.60658
+5,ann,weather set + closeness,0.55416
+5,ann,weather set + season/place,0.5475
+5,ann,weather set + all new,0.56342
