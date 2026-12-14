@@ -1,0 +1,11 @@
+measure,method,persistence,difference,ci_low,ci_high,input_set
+macro_f1,0.64707,0.6409,0.00616,-0.00031,0.01212,with_country
+accuracy,0.72007,0.72075,-0.00068,-0.00613,0.00456,with_country
+within_one,0.97699,0.97658,0.00042,-0.00124,0.0021,with_country
+macro_mae,0.38634,0.41148,-0.02514,-0.03453,-0.01583,with_country
+quadratic_kappa,0.85586,0.85447,0.0014,-0.00207,0.0049,with_country
+macro_f1,0.64481,0.6409,0.00391,-0.00283,0.01069,without_country
+accuracy,0.7182,0.72075,-0.00254,-0.00845,0.00311,without_country
+within_one,0.97736,0.97658,0.00078,-0.00072,0.00235,without_country
+macro_mae,0.38652,0.41148,-0.02496,-0.03509,-0.01506,without_country
+quadratic_kappa,0.85538,0.85447,0.00092,-0.00236,0.00462,without_country
