@@ -19,6 +19,8 @@ This project explores weather and air-pollution measurements for the three large
 - `src/07_train_models.py`: trains and evaluates the next-day models
 - `src/08_tune_hyperparameters.py`: searches model settings on training and validation data; run before `07_train_models.py`
 - `src/09_feature_experiments.py`: tries longer history and other new inputs on validation data only
+- `src/10_random_forest.py`: checks the random forest on its own (with and without the country inputs, feature importance, interval against persistence), using the splits and tuned settings of `07_train_models.py`
+- `src/11_keras_network.py`: small Keras neural network on the same rounds and inputs as `07_train_models.py`, compared with persistence
 - `src/run_all.py`: rebuilds `data/air_quality.db` by running all pipeline stages in order
 - `src/load_raw.py`: compatibility entry point for the raw-loading stage
 - `main.py`: examines timestamp gaps between consecutive UTC days for weather and air-quality readings
@@ -90,9 +92,11 @@ python -m pip install -r requirements.txt
 python src/run_all.py
 python src/08_tune_hyperparameters.py
 python src/07_train_models.py
+python src/10_random_forest.py   # optional
+python src/11_keras_network.py   # optional
 ```
 
-Neither script is part of `run_all.py`. The settings search takes about half an hour, the training script several minutes.
+None of these scripts is part of `run_all.py`. The settings search takes about half an hour, the training script several minutes. Scripts 10 and 11 import `07_train_models.py` and read the output of `08_tune_hyperparameters.py` (10 only), so run those first.
 
 - **Split:** countries are dealt into 5 groups within continents (seed 42). In each of 5 rounds one group is the test set (from 1 November), the next is the validation set (September and October) and the other three are the training set (before 1 September). Test predictions of the 5 rounds are pooled before scoring.
 - **Models:** random forest, SVM (fitted on at most 15,000 rows), KNN and a small neural network, compared with majority-class and persistence baselines.
@@ -101,6 +105,8 @@ Neither script is part of `run_all.py`. The settings search takes about half an 
 - **Measures:** macro-F1 (main), accuracy, within-one-category accuracy, mean error per class in categories, and quadratic weighted kappa, because the categories are ordered.
 - **Outputs:** `reports/model_results/` (pooled results, per round, settings used, per class, per continent, confusion matrix, country groups, intervals against persistence).
 - **Extra experiment:** `09_feature_experiments.py` tries longer history and other new inputs on validation data only.
+- **Random forest check:** `10_random_forest.py` writes `reports/random_forest/` (scores with and without the country inputs, 95% intervals against persistence and for the effect of the country inputs, feature importance).
+- **Keras network:** `11_keras_network.py` writes `reports/keras_network/` (per round and pooled against persistence). It uses all 33 inputs, chooses plain or class-weighted training and the number of epochs on validation, and needs TensorFlow (in `requirements.txt`).
 
 ## Country indicators
 
