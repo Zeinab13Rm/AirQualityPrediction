@@ -1,0 +1,6 @@
+round,chosen,epochs,validation_macro_f1,test_macro_f1,persistence_test_macro_f1
+1,class_weights,10,0.5266,0.5865,0.6459
+2,class_weights,6,0.5917,0.5542,0.5909
+3,class_weights,17,0.5813,0.5801,0.6367
+4,class_weights,11,0.5824,0.6494,0.6573
+5,plain,10,0.642,0.5597,0.6293
