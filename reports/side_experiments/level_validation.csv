@@ -1,0 +1,7 @@
+,training mean,persistence,random_forest
+mae_level,0.67172,0.25927,0.25709
+rmse_level,0.89569,0.41729,0.39246
+r2_level,-0.01144,0.78046,0.80582
+macro_f1_category,0.10315,0.65021,0.49547
+exact_category,0.34749,0.73527,0.71764
+kappa_category,0.0,0.83297,0.80018

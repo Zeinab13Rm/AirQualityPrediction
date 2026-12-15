@@ -1,0 +1,5 @@
+,persistence,today only,with tomorrow
+macro_f1,0.65004,0.64851,0.64239
+exact,0.73507,0.73505,0.73596
+quadratic_kappa,0.83287,0.833,0.83385
+exact_when_aqi_changes,0.0,0.14413,0.14694

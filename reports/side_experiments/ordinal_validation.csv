@@ -1,0 +1,8 @@
+,majority,persistence,random_forest
+macro_f1,0.12868,0.65004,0.64851
+accuracy,0.47429,0.73507,0.73505
+within_one,0.82178,0.98302,0.98293
+macro_mae,2.0,0.40424,0.40117
+quadratic_kappa,0.0,0.83287,0.833
+accuracy_when_aqi_changes,0.2929,0.0,0.14413
+off_by_2_or_more,0.17822,0.01698,0.01707

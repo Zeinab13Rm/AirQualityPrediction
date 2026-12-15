@@ -1,0 +1,3 @@
+comparison,ci_low,ci_high
+with tomorrow minus persistence,-0.01676,9e-05
+with tomorrow minus today only,-0.01141,-0.00161
