@@ -21,6 +21,7 @@ This project explores weather and air-pollution measurements for the three large
 - `src/09_feature_experiments.py`: tries longer history and other new inputs on validation data only
 - `src/10_random_forest.py`: checks the random forest on its own (with and without the country inputs, feature importance, interval against persistence), using the splits and tuned settings of `07_train_models.py`
 - `src/11_keras_network.py`: small Keras neural network on the same rounds and inputs as `07_train_models.py`, compared with persistence
+- `src/12_GPU_with_CUDA_supportability_check.py`: Check for available system GPU to be used by TensorFlow for Keras neural network training
 - `src/run_all.py`: rebuilds `data/air_quality.db` by running all pipeline stages in order
 - `src/load_raw.py`: compatibility entry point for the raw-loading stage
 - `main.py`: examines timestamp gaps between consecutive UTC days for weather and air-quality readings
